@@ -24,9 +24,10 @@ services:
       - VPN_PORT_FORWARDING_PROVIDER=protonvpn
       # - VPN_ENDPOINT_PORT=38038
       - VPN_TYPE=wireguard
-      - WIREGUARD_PUBLIC_KEY={{ gluetun_wireguard_public_key }}
+      # Choose a current Proton server in this country. A pinned endpoint
+      # fails closed when that server stops answering WireGuard.
+      - SERVER_COUNTRIES={{ vpn_countries }}
       - WIREGUARD_PRIVATE_KEY={{ gluetun_wireguard_private_key }}
-      - WIREGUARD_ENDPOINT_IP={{ gluetun_wireguard_endpoint_ip }}
       # PORT UPDATE FOR QBITTORENT
       - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c 'wget -O- --retry-connrefused --post-data "json={\"listen_port\":\"{{ '{{' }}PORTS{{ '}}' }}\"}" http://127.0.0.1:8081/api/v2/app/setPreferences 2>&1'
     # ports:

@@ -1,0 +1,63 @@
+services:
+  unifi-os-server:
+    image: ghcr.io/lemker/unifi-os-server:latest
+    container_name: unifi-os-server
+    restart: unless-stopped
+    cgroup: host
+    pids_limit: 65536
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    extra_hosts:
+      host.docker.internal: host-gateway
+      host.containers.internal: host-gateway
+    tmpfs:
+      - /run:exec
+      - /run/lock
+      - /tmp:exec
+      - /var/lib/journal
+      - /var/opt/unifi/tmp:size=64m
+    environment:
+      - UOS_SYSTEM_IP={{ ansible_host }}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - /opt/unifi-os-server/persistent:/persistent
+      - /opt/unifi-os-server/var-log:/var/log
+      - /opt/unifi-os-server/data:/data
+      - /opt/unifi-os-server/srv:/srv
+      - /opt/unifi-os-server/etc-rabbitmq-ssl:/etc/rabbitmq/ssl
+    ports:
+      # - "11443:443" # UniFi OS Server GUI/API
+      - "9543:9543" # UniFi Identity Hub
+      - "6789:6789" # UniFi mobile speed test
+      - "8080:8080" # Device and application communication
+      - "8444:8444" # Secure Portal for Hotspot
+      - "3478:3478/udp" # STUN for device adoption and communication (also required for Remote Management)
+      - "5514:5514/udp" # Remote syslog capture
+      - "10001:10001/udp" # Device discovery during adoption
+      - "5671:5671" # AQMPS
+      - "8880:8880" # Hotspot portal redirection (HTTP)
+      - "8881:8881" # Hotspot portal redirection (HTTP)
+      - "8882:8882" # Hotspot portal redirection (HTTP)
+      - "28082:28082" # Device support files download
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://127.0.0.1/api/ping || exit 1"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    labels:
+      # Traefik
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.unifi.rule=Host(`unifi.{{ domain }}`)"
+      - "traefik.http.routers.unifi.entrypoints=websecure"
+      - "traefik.http.routers.unifi.tls=true"
+      - "traefik.http.routers.unifi.tls.certresolver=letsencrypt"
+      # Container 443 is HTTPS-only (cert is unifi.local). The same UI is on HTTP 80.
+      - "traefik.http.services.unifi.loadbalancer.server.port=80"
+    networks:
+      - proxy
+    
+networks:
+  proxy:
+    external: true
