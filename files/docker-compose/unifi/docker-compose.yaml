@@ -53,8 +53,8 @@ services:
       - "traefik.http.routers.unifi.entrypoints=websecure"
       - "traefik.http.routers.unifi.tls=true"
       - "traefik.http.routers.unifi.tls.certresolver=letsencrypt"
-      # Container 443 is HTTPS-only (cert is unifi.local). The same UI is on HTTP 80.
-      - "traefik.http.services.unifi.loadbalancer.server.port=80"
+      - "traefik.http.services.unifi.loadbalancer.server.scheme=https"
+      - "traefik.http.services.unifi.loadbalancer.server.port=443"
     networks:
       - proxy
     
