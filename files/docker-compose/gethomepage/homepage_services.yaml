@@ -637,8 +637,19 @@
           url: https://nextcloud.{{ domain }}
           username: {{ nextcloud_username }}
           password: {{ nextcloud_password }}
-    - Romm:
+    - Unifi:
         weight: 2
+        icon: unifi.png
+        server: docker-node03
+        container: unifi-os-server
+        href: https://unifi.{{ domain }}
+        siteMonitor: https://unifi.{{ domain }}
+        widget:
+          type: unifi
+          url: https://unifi.{{ domain }}
+          key: {{ unifi_api_key }}
+    - Romm:
+        weight: 3
         icon: romm.png
         server: docker-node03
         container: romm
@@ -649,7 +660,7 @@
           url: https://retro.{{ domain }}
           fields: ["platforms", "totalRoms", "saves", "states"]
     - BentoPDF:
-        weight: 3
+        weight: 4
         icon: bentopdf.png
         server: docker-node03
         container: bentopdf
