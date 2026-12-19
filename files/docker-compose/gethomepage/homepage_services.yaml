@@ -573,7 +573,10 @@
         container: homeassistant
         href: https://home.{{ domain }}
         siteMonitor: https://home.{{ domain }}
-        showStats: true
+        widget:
+          type: homeassistant
+          url: https://home.{{ domain }}
+          key: {{ homeassistant_api_key }}
   - Node02 Apps:
     - DNS-02:
         weight: 0
